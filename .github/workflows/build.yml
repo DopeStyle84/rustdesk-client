@@ -1,0 +1,31 @@
+YAML
+
+name: Build RustDesk Client
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build RustDesk
+        shell: powershell
+        run: |
+          # Hier wird die Umgebung vorbereitet
+          # Wir laden den offiziellen RustDesk Quellcode
+          git clone https://github.com/rustdesk/rustdesk .
+          
+          # Hier injizieren wir deine Daten (Server und Key)
+          # Diese werden aus den "Secrets" geladen, die wir gleich anlegen
+          $env:RUSTDESK_ID_SERVER = "${{ secrets.ID_SERVER }}"
+          $env:RUSTDESK_KEY = "${{ secrets.PUB_KEY }}"
+          
+          # Build-Befehl (vereinfacht dargestellt)
+          cargo build --release
+          
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustdesk-custom
+          path: target/release/rustdesk.exe
